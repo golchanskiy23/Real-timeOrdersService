@@ -1,0 +1,17 @@
+app:
+  Name : "WBTech0"
+  AppVersion : "1.0.0"
+  
+database:
+  Name : "wbtechdb"
+  Port : 5432
+  SSLMode : "disable"
+  Schema : "public"
+  MaxPoolSize : 10
+
+  
+server:
+  ShutdownTimeout : 20
+
+nats_streaming:
+  Port : "4222"

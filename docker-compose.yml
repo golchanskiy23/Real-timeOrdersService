@@ -1,0 +1,65 @@
+services:
+#  app:
+    #build:
+    #  context: .
+    #  dockerfile: Dockerfile
+#    user: appuser
+    #image:
+    #  "${DOCKER_USERNAME}/${DEVELOPMENT_STAGE}/demo-platform-handling:${APPVERSION}"
+#    env_file:
+#      - .env.container
+#    ports:
+#      - "3333:3333"
+#    depends_on:
+#        database:
+#          condition: service_healthy
+#        nats:
+#          condition: service_healthy
+#    environment:
+#        DB_HOST: database
+#        BROKER_HOST: nats
+
+  database:
+    restart:
+      always
+    image:
+      postgres:17
+    environment:
+      - POSTGRES_DB=wbtechdb
+      - POSTGRES_USERNAME=${POSTGRES_UNSAFE_USERNAME}
+      - POSTGRES_PASSWORD=${POSTGRES_UNSAFE_PASSWORD}
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "postgres" ]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./volumes/pgdata:/var/lib/postgresql/data
+
+  nats:
+    env_file:
+      - .env.container
+    image: docker.io/nats:2.9.20
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats1:/data
+    #environment:
+    #  CLUSTER_ID: ${CLUSTER_ID}
+    container_name: nats-js
+    command:
+      ["-js","-m","8222"]
+    #  [ "-p", "4222", "-cluster_id", "${CLUSTER_ID}", "--http_port", "8222" ]
+    restart: always
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8222/varz" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  nats1:
+    external: true
